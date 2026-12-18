@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Photographs a local artifact the way its readers will see it: desktop and phone, light and dark theme.
 //
-//   node screenshot.mjs page.html [out-dir] [--reduced]
+//   node screenshot.mjs page.html [out-dir] [--reduced] [--chrome=/path/to/chrome]
 //
 // Wraps the file in the skeleton that claude.ai adds when publishing (doctype, viewport, reset) and in the
 // artifact CSP, so anything that would be blocked online fails here too. For each view (desktop-light,
@@ -10,7 +10,7 @@
 // horizontal scroll, text still invisible after load (opacity 0 or hidden), fonts declared but not loaded.
 // It also writes text.txt, the visible text after scripts ran, for check.py --text.
 // --reduced adds phone-reduced with prefers-reduced-motion: reduce.
-// No dependencies: Node 22+ and a Chrome or Chromium (CHROME_PATH, a Playwright download, or a system install).
+// No dependencies: Node 22+ and a Chrome or Chromium (--chrome=<path>, a Playwright download, or a system install).
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
@@ -19,18 +19,20 @@ import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const reduced = args.includes('--reduced');
+const chromeArg = (args.find((a) => a.startsWith('--chrome=')) || '').slice('--chrome='.length);
 const [file, outArg] = args.filter((a) => !a.startsWith('--'));
-if (!file) { console.error('usage: node screenshot.mjs page.html [out-dir] [--reduced]'); process.exit(2); }
+if (!file) { console.error('usage: node screenshot.mjs page.html [out-dir] [--reduced] [--chrome=/path/to/chrome]'); process.exit(2); }
 if (typeof WebSocket === 'undefined') { console.error('Node 22+ is required (built-in WebSocket missing).'); process.exit(2); }
 const out = resolve(outArg || join(tmpdir(), 'screenshot-' + basename(file, '.html')));
 mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function findChrome() {
-  if (process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+  if (chromeArg) { if (existsSync(chromeArg)) return chromeArg; console.error(`--chrome: ${chromeArg} not found, looking elsewhere`); }
+  const localAppData = join(homedir(), 'AppData/Local');
   // Playwright downloads: Linux, macOS, Windows
   const caches = [join(homedir(), '.cache/ms-playwright'), join(homedir(), 'Library/Caches/ms-playwright'),
-    join(process.env.LOCALAPPDATA || '', 'ms-playwright'), '/opt/pw-browsers'];
+    join(localAppData, 'ms-playwright'), '/opt/pw-browsers'];
   const inside = ['chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux64/chrome', 'chrome-linux/chrome',
     'chrome-headless-shell-mac-arm64/chrome-headless-shell', 'chrome-headless-shell-mac-x64/chrome-headless-shell',
     'chrome-mac/Chromium.app/Contents/MacOS/Chromium', 'chrome-mac-arm64/Chromium.app/Contents/MacOS/Chromium',
@@ -42,12 +44,12 @@ function findChrome() {
       if (existsSync(p)) return p;
     }
   }
-  const pf = process.env.PROGRAMFILES || 'C:\\Program Files', pf86 = process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
+  const pf = 'C:\\Program Files', pf86 = 'C:\\Program Files (x86)';
   for (const p of ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome',
     '/usr/bin/google-chrome-stable', '/snap/bin/chromium',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium',
     join(pf, 'Google/Chrome/Application/chrome.exe'), join(pf86, 'Google/Chrome/Application/chrome.exe'),
-    join(process.env.LOCALAPPDATA || '', 'Google/Chrome/Application/chrome.exe'),
+    join(localAppData, 'Google/Chrome/Application/chrome.exe'),
     join(pf86, 'Microsoft/Edge/Application/msedge.exe')]) if (existsSync(p)) return p;
   return null;
 }
@@ -65,7 +67,7 @@ const page = join(tmp, 'index.html');
 writeFileSync(page, html);
 
 const exe = findChrome();
-if (!exe) { console.error('No Chrome or Chromium found: set CHROME_PATH to its executable.'); process.exit(2); }
+if (!exe) { console.error('No Chrome or Chromium found: pass --chrome=<path to its executable>.'); process.exit(2); }
 // --no-sandbox only on Linux, where servers and containers often lack a usable sandbox; we only open files we wrote.
 const flags = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`,
   '--hide-scrollbars', '--mute-audio', '--force-color-profile=srgb', '--enable-unsafe-swiftshader', 'about:blank'];

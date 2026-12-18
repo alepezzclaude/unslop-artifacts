@@ -20,7 +20,7 @@ These rules come from reviewers' corrections on real artifacts over many months,
 
 The reader did not see the session, and often even the person who asked for the page has not read all of the material. A reader with no context cannot decode compressed, summary-style sentences. Before writing, reread the reader card at the top of the file (see `SKILL.md`) and ask of every paragraph: does this reader already know what I am talking about?
 
-- **Explain non-obvious terms the first time they appear**, in a short aside: "a rank tracker, a tool that records every day where a site ranks on Google for each keyword". Never "the trackers", "the courses" or "the knowledge base" without saying which ones. `scripts/check.py` flags technical terms; pass `--technical-reader` only when the reader really knows the jargon.
+- **Explain non-obvious terms the first time they appear**, in a short aside: "a rank tracker, a tool that records every day where a site ranks on Google for each keyword". Never "the trackers", "the courses" or "the knowledge base" without saying which ones. `scripts/check.py` flags technical terms; add the `--technical-reader` option only when the reader really knows the jargon.
 - **Always say who says what**: which source, which course, which person, which date. "According to the test on 40 real emails from October, which Tom reviewed one by one", not "tests show".
 - **Don't explain what this reader already knows.** Sara, who owns Harbor Travel, does not need to be told what Gmail is; she needs to know that she will find the draft inside the same conversation as the customer's email. An SEO specialist does not need a SERP explained.
 - **Context comes before detail**: open with what was done and why, then how it works, then the numbers, then what happens next.
@@ -110,7 +110,7 @@ Also: no "us vs. them" distinction when it isn't needed; the role instead of the
 ## 8. Links and references
 
 - **Every object and every source mentioned gets its link**, with readable link text: the workflow, the contact, the list, the email, the video at the right minute, the comment. Never a bare ID.
-- **The link opens in the right account**: for Gmail in a specific mailbox, use `https://mail.google.com/mail/u/<address>/#all/<id>`; for HubSpot or another CRM, the right portal or workspace.
+- **The link opens in the right account**: when the reader has several mailboxes or several CRM workspaces, the link points to the one where the object lives, not to a generic home page.
 - **Links look like links** (color and underline consistent with the brand).
 - **`mailto:` and `tel:` links often don't work** inside an artifact: also show the address or number as selectable text.
 - **One concrete, clickable example for each case** when the artifact lists categories or problems.

@@ -23,5 +23,8 @@
     "ai-slop",
     "agent-skills",
     "italian"
-  ]
+  ],
+  "documentationUrl": "https://github.com/alepezzclaude/unslop-artifacts#readme",
+  "supportUrl": "https://github.com/alepezzclaude/unslop-artifacts/issues",
+  "privacyPolicyUrl": "https://github.com/alepezzclaude/unslop-artifacts/blob/main/PRIVACY.md"
 }

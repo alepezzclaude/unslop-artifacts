@@ -1,6 +1,6 @@
-# unslop-artifacts (repository)
+# Contributing to unslop-artifacts
 
-Public repository of the `unslop-artifacts` skill: show-and-tell for any presentable output (HTML pages and artifacts, documents, slide decks, infographics, canvas). Local handover notes, if present, are in `BLUEPRINT.md` (not in git).
+Public repository of the `unslop-artifacts` skill: show-and-tell for any presentable output (HTML pages and artifacts, documents, slide decks, infographics, canvas).
 
 ## Structure
 - `skills/unslop-artifacts/`: the skill (Agent Skills format). `SKILL.md` stays under 500 lines; references are one level deep.
@@ -18,7 +18,11 @@ Public repository of the `unslop-artifacts` skill: show-and-tell for any present
 ## Before every release
 ```bash
 claude plugin validate .
+claude plugin validate . --profile directory
 python3 -I skills/unslop-artifacts/scripts/check.py <a test page> --text <out>/text.txt
 grep -rnP "\x{2014}|\x{2013}" . --include=*.md --include=*.py --include=*.mjs --include=*.json   # must print nothing
 ```
 Bump the version in `.claude-plugin/plugin.json`, `SKILL.md` metadata and `CHANGELOG.md` together.
+
+## Directory rules
+The repository root is the plugin, and the Claude plugin directory reads every file in it. Keep agent instruction files (`CLAUDE.md`, `AGENTS.md`) out of git, and keep the scripts free of environment variables and network calls: they take options on the command line.

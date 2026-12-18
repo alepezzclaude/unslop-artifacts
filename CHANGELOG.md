@@ -9,6 +9,7 @@
 - `scripts/check.py` reads `.docx`, `.pptx`, `.md` and `.txt` too: copy rules for all, sections or slides without a figure, slides without speaker notes, filler titles; fixes for Markdown code blocks and a few false positives.
 - Chat previews section rewritten for today's ChatGPT (code block previews, Pages, Slides, Sites) and other assistants' panels.
 - `agents/openai.yaml` with display name and default prompt for Codex and ChatGPT.
+- Ready for the Claude plugin directory: `screenshot.mjs` takes the browser path as `--chrome=<path>` and reads no environment variables; maintainer notes moved from `CLAUDE.md` to `CONTRIBUTING.md`; `PRIVACY.md` and privacy, support and documentation links in `plugin.json`.
 - README: install paths for Claude Code, claude.ai, Codex, ChatGPT, Copilot, Gemini, Antigravity and the agents that read `~/.agents/skills`; what the scripts do.
 
 ## 1.0.0 (2026-12-18)

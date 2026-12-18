@@ -69,7 +69,7 @@ Dopo l'installazione basta chiedere l'output («fammi una pagina che spieghi que
 Gli script sono facoltativi: la skill funziona anche senza. Girano solo sul tuo computer.
 
 - `scripts/check.py` (Python 3, solo libreria standard) legge il file che gli passi (`.html`, `.docx`, `.pptx`, `.md`, `.txt`) e stampa un resoconto. Non scrive file e non usa la rete.
-- `scripts/screenshot.mjs` (Node 22 o successivo, senza dipendenze) copia la pagina HTML in una cartella temporanea, avvia in locale un Chrome o Chromium senza interfaccia con il debug remoto su una porta casuale di localhost, fa gli screenshot e li salva, insieme al testo visibile della pagina, nella cartella che scegli. La pagina può caricare i font e le librerie che usa dai CDN pubblici. Nient'altro viene inviato altrove. Con `CHROME_PATH` scegli il browser.
+- `scripts/screenshot.mjs` (Node 22 o successivo, senza dipendenze) copia la pagina HTML in una cartella temporanea, avvia in locale un Chrome o Chromium senza interfaccia con il debug remoto su una porta casuale di localhost, fa gli screenshot e li salva, insieme al testo visibile della pagina, nella cartella che scegli. La pagina può caricare i font e le librerie che usa dai CDN pubblici. Nient'altro viene inviato altrove. Con `--chrome=<percorso>` scegli il browser. Non legge variabili d'ambiente.
 - Per vedere documenti e presentazioni come immagini servono LibreOffice e `pdftoppm`, se li hai (`references/formats.md`, sezione 7).
 
 ## Requisiti
@@ -102,4 +102,4 @@ La skill si appoggia al lavoro di altri, citato in [`NOTICE`](NOTICE) e in [`ref
 
 ## Licenza
 
-MIT, vedi [`LICENSE`](LICENSE). Le note sulle opere di terzi sono in [`NOTICE`](NOTICE).
+MIT, vedi [`LICENSE`](LICENSE). Le note sulle opere di terzi sono in [`NOTICE`](NOTICE). Privacy: [`PRIVACY.md`](PRIVACY.md). Per contribuire: [`CONTRIBUTING.md`](CONTRIBUTING.md).

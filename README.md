@@ -69,7 +69,7 @@ After installing, just ask for the output ("make a one-page explainer of this au
 Both scripts are optional; the skill works without them. They run only on your machine.
 
 - `scripts/check.py` (Python 3, standard library only) reads the file you pass it (`.html`, `.docx`, `.pptx`, `.md`, `.txt`) and prints a report. It does not write files or use the network.
-- `scripts/screenshot.mjs` (Node 22 or later, no dependencies) copies your HTML page to a temporary folder, starts a local headless Chrome or Chromium with remote debugging on a random localhost port, takes screenshots and saves them, plus the page's visible text, in the folder you choose. The page itself may load the fonts and libraries it references from public CDNs. Nothing else is sent anywhere. Set `CHROME_PATH` to choose the browser.
+- `scripts/screenshot.mjs` (Node 22 or later, no dependencies) copies your HTML page to a temporary folder, starts a local headless Chrome or Chromium with remote debugging on a random localhost port, takes screenshots and saves them, plus the page's visible text, in the folder you choose. The page itself may load the fonts and libraries it references from public CDNs. Nothing else is sent anywhere. Pass `--chrome=<path>` to choose the browser. It reads no environment variables.
 - Rendering documents and decks to images, when you want to look at them, uses LibreOffice and `pdftoppm` if you have them (`references/formats.md`, section 7).
 
 ## Requirements
@@ -102,7 +102,7 @@ This skill builds on the work of others, credited in [`NOTICE`](NOTICE) and [`re
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). Third-party notices in [`NOTICE`](NOTICE).
+MIT, see [`LICENSE`](LICENSE). Third-party notices in [`NOTICE`](NOTICE). Privacy: [`PRIVACY.md`](PRIVACY.md). Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
