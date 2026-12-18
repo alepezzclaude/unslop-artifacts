@@ -94,6 +94,7 @@ skills/unslop-artifacts/
                          movimento e interazione, presentazioni, brand e direzione, pattern, fonti
   scripts/               check.py e screenshot.mjs
 evals/                   due scenari di prova, come ripeterli, primi risultati
+tools/                   costruisce l'edizione per la directory dei plugin di Claude (ramo `directory`, senza script)
 ```
 
 ## Crediti

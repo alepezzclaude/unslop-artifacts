@@ -24,5 +24,14 @@ grep -rnP "\x{2014}|\x{2013}" . --include=*.md --include=*.py --include=*.mjs --
 ```
 Bump the version in `.claude-plugin/plugin.json`, `SKILL.md` metadata and `CHANGELOG.md` together.
 
+Then regenerate the directory edition on the `directory` branch:
+```bash
+git worktree add /tmp/ua-directory directory
+python3 -I tools/build_directory_edition.py /tmp/ua-directory
+git -C /tmp/ua-directory add -A && git -C /tmp/ua-directory commit -m "Directory edition of $(git rev-parse --short HEAD)"
+git -C /tmp/ua-directory push origin directory && git worktree remove /tmp/ua-directory
+```
+When a replacement in `tools/build_directory_edition.py` no longer matches, the build stops and names it: update the replacement together with the text it rewrites.
+
 ## Directory rules
-The repository root is the plugin, and the Claude plugin directory reads every file in it. Keep agent instruction files (`CLAUDE.md`, `AGENTS.md`) out of git, and keep the scripts free of environment variables and network calls: they take options on the command line.
+The Claude plugin directory accepts scripts and agent instruction files (`CLAUDE.md`, `AGENTS.md`) only from verified organizations. The directory therefore gets its own edition, built by `tools/build_directory_edition.py` on the `directory` branch: the same plugin without `scripts/`, with manual checks in place of the script commands and a short README without install commands. The build refuses to finish if any file type, `#!` line or script reference would be refused. On `main`, keep `CLAUDE.md` and `AGENTS.md` out of git, and keep the scripts free of environment variables and network calls: they take options on the command line.

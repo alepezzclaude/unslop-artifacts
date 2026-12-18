@@ -94,6 +94,7 @@ skills/unslop-artifacts/
                          presentations, brand and direction, patterns, sources
   scripts/               check.py and screenshot.mjs
 evals/                   two test scenarios, how to run them, first results
+tools/                   builds the edition for the Claude plugin directory (branch `directory`, without scripts)
 ```
 
 ## Credits
