@@ -1,12 +1,14 @@
 {
-  "name": "artifact-dataviz",
-  "description": "A skill for show-and-tell HTML artifacts that explain, present and report",
-  "owner": { "name": "Alessandro Pezzano" },
+  "name": "unslop-artifacts",
+  "description": "A skill for presentable outputs that show and tell: HTML pages, documents, slide decks, infographics",
+  "owner": {
+    "name": "Alessandro Pezzano"
+  },
   "plugins": [
     {
-      "name": "artifact-dataviz",
+      "name": "unslop-artifacts",
       "source": "./",
-      "description": "Show-and-tell HTML artifacts: a visual form and a complete written explanation for every concept"
+      "description": "Show-and-tell for any presentable output: a visual form and a complete written explanation for every concept"
     }
   ]
 }

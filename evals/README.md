@@ -5,8 +5,8 @@ Two realistic requests used to check that the skill changes the result. Both are
 ## How to run them
 
 1. **Baseline.** In a fresh agent without this skill installed (or with an instruction not to load it), give the scenario file and ask for the artifact, writing the HTML to a file instead of publishing it.
-2. **With the skill.** Same prompt in a fresh agent, with the skill installed. If the agent runs as a subagent inside an existing session, tell it explicitly to load `artifact-dataviz`: subagents tend to pick only the built-in skills they know.
-3. **Measure both pages** with the bundled scripts, from `skills/artifact-dataviz/`:
+2. **With the skill.** Same prompt in a fresh agent, with the skill installed. If the agent runs as a subagent inside an existing session, tell it explicitly to load `unslop-artifacts`: subagents tend to pick only the built-in skills they know.
+3. **Measure both pages** with the bundled scripts, from `skills/unslop-artifacts/`:
    ```bash
    node scripts/screenshot.mjs page.html out/ --reduced
    python3 -I scripts/check.py page.html --text out/text.txt

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2026-12-18)
+
+- Renamed from `artifact-dataviz` to `unslop-artifacts`; the repository moved to `alepezzclaude/unslop-artifacts`.
+- The skill now covers any presentable output: HTML pages and artifacts, documents and reports, slide decks, infographics and carousels, canvases, Markdown destinations. New `references/formats.md` (choosing the medium, what replaces interaction in static media, building and checking each format).
+- `SKILL.md`: medium step in the procedure, section contract and budget valid for every medium, filler slides added to what never goes in, agent-neutral wording.
+- `scripts/check.py` reads `.docx`, `.pptx`, `.md` and `.txt` too: copy rules for all, sections or slides without a figure, slides without speaker notes, filler titles; fixes for Markdown code blocks and a few false positives.
+- Chat previews section rewritten for today's ChatGPT (code block previews, Pages, Slides, Sites) and other assistants' panels.
+- `agents/openai.yaml` with display name and default prompt for Codex and ChatGPT.
+- README: install paths for Claude Code, claude.ai, Codex, ChatGPT, Copilot, Gemini, Antigravity and the agents that read `~/.agents/skills`; what the scripts do.
+
 ## 1.0.0 (2026-12-18)
 
 First public release.

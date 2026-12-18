@@ -1,9 +1,9 @@
-# artifact-dataviz (repository)
+# unslop-artifacts (repository)
 
-Public repository of the `artifact-dataviz` skill: show-and-tell HTML artifacts. Local handover notes, if present, are in `BLUEPRINT.md` (not in git).
+Public repository of the `unslop-artifacts` skill: show-and-tell for any presentable output (HTML pages and artifacts, documents, slide decks, infographics, canvas). Local handover notes, if present, are in `BLUEPRINT.md` (not in git).
 
 ## Structure
-- `skills/artifact-dataviz/`: the skill (Agent Skills format). `SKILL.md` stays under 500 lines; references are one level deep.
+- `skills/unslop-artifacts/`: the skill (Agent Skills format). `SKILL.md` stays under 500 lines; references are one level deep.
 - `.claude-plugin/`: `plugin.json` and `marketplace.json` (plugin at the repository root, `"source": "./"`). Entry name and manifest name must stay identical.
 - `evals/`: test scenarios, method, results.
 - `NOTICE`: third-party credits. Update it whenever material from another project is adapted.
@@ -12,12 +12,12 @@ Public repository of the `artifact-dataviz` skill: show-and-tell HTML artifacts.
 - Public repository: no personal data, client names, client figures, private links or local paths, in files or in commit messages. Examples use the fictional cases Harbor Travel and Oakline Windows.
 - No em dash or en dash characters in any file (the skill bans them in pages, the repository follows its own rule).
 - Library versions and CDN URLs are verified before they are written, with the date.
-- Every code recipe is tested in a headless browser with `scripts/screenshot.mjs` before it is published.
+- Every code recipe is tested in a headless browser with `scripts/screenshot.mjs` before it is published; `scripts/check.py` changes are tested on an HTML page, a .docx, a .pptx and a .md file.
 
 ## Before every release
 ```bash
 claude plugin validate .
-python3 -I skills/artifact-dataviz/scripts/check.py <a test page> --text <out>/text.txt
+python3 -I skills/unslop-artifacts/scripts/check.py <a test page> --text <out>/text.txt
 grep -rnP "\x{2014}|\x{2013}" . --include=*.md --include=*.py --include=*.mjs --include=*.json   # must print nothing
 ```
 Bump the version in `.claude-plugin/plugin.json`, `SKILL.md` metadata and `CHANGELOG.md` together.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unslop Artifacts"
+  short_description: "Presentable outputs that show and tell, without AI slop"
+  default_prompt: "Use $unslop-artifacts to turn this into a page, document, deck or infographic that shows and explains every point."

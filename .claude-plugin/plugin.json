@@ -1,10 +1,26 @@
 {
-  "name": "artifact-dataviz",
-  "description": "Show-and-tell HTML artifacts: every concept gets a visual form and a complete written explanation, with tested motion recipes, a presentation mode and page checks",
-  "version": "1.0.0",
-  "author": { "name": "Alessandro Pezzano", "url": "https://github.com/Alessandro-Pezzano" },
-  "homepage": "https://github.com/Alessandro-Pezzano/artifact-dataviz",
-  "repository": "https://github.com/Alessandro-Pezzano/artifact-dataviz",
+  "name": "unslop-artifacts",
+  "description": "Show-and-tell for any presentable output (HTML pages and artifacts, documents, slide decks, infographics, canvas): a visual form and a complete written explanation for every concept, no AI slop, with tested recipes and checks",
+  "version": "1.1.0",
+  "author": {
+    "name": "Alessandro Pezzano",
+    "url": "https://github.com/alepezzclaude"
+  },
+  "homepage": "https://github.com/alepezzclaude/unslop-artifacts",
+  "repository": "https://github.com/alepezzclaude/unslop-artifacts",
   "license": "MIT",
-  "keywords": ["artifacts", "dataviz", "explainer", "html", "presentation", "claude-code", "skill"]
+  "keywords": [
+    "presentation",
+    "slides",
+    "pptx",
+    "docx",
+    "report",
+    "infographic",
+    "artifacts",
+    "dataviz",
+    "explainer",
+    "html",
+    "ai-slop",
+    "agent-skills"
+  ]
 }

@@ -1,4 +1,4 @@
-artifact-dataviz
+unslop-artifacts
 Copyright (c) 2026 Alessandro Pezzano. Licensed under the MIT License (see LICENSE).
 
 This skill adapts ideas and small amounts of material from the following works.
@@ -8,7 +8,7 @@ Thank you to their authors.
 motion-kit / motion-designer skill
 https://github.com/hughminhphan/motion-kit
 Copyright (c) 2026 Hugh Phan. MIT License.
-Used in: skills/artifact-dataviz/references/motion-and-interaction.md
+Used in: skills/unslop-artifacts/references/motion-and-interaction.md
 (the named cubic-bezier curves kit.land, kit.heavy, kit.whip, kit.reveal,
 kit.leave, kit.drift, the duration-from-distance-and-weight rule, the
 lead-and-uneven-reactions rule and related motion guidance, summarized).

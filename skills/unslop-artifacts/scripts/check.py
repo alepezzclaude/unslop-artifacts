@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Check a show-and-tell HTML page before publishing it.
+"""Check a show-and-tell output before delivering it.
 
-Usage:  python3 -I check.py page.html [--text text.txt] [--technical-reader] [--standalone]
+Usage:  python3 -I check.py FILE [--text text.txt] [--technical-reader] [--standalone]
 
---text              the visible text saved by screenshot.mjs (text.txt), which includes text written by
-                    scripts (guided tours, simulators, language switchers). If omitted, text.txt next to
-                    the page is used when present.
+FILE can be an HTML page (.html), a Word document (.docx), a PowerPoint deck (.pptx), Markdown (.md)
+or plain text (.txt). The copy rules apply to all of them; the platform rules (CSP, skeleton, themes,
+reduced motion, interaction) only to HTML; decks also get a count of slides without a figure and
+slides without speaker notes.
+
+--text              HTML only: the visible text saved by screenshot.mjs (text.txt), which includes text
+                    written by scripts (guided tours, simulators, language switchers). If omitted,
+                    text.txt next to the page is used when present.
 --technical-reader  skip the technical-jargon check (the reader knows the terms).
---standalone        the page is a standalone HTML file, not a claude.ai artifact: a doctype is fine and the
-                    CDN allowlist rules become advice.
+--standalone        HTML only: a standalone HTML file, not a claude.ai artifact: a doctype is fine and
+                    the CDN allowlist rules become advice.
 
-It reads the visible text and the source and reports:
+It reports:
   BLOCK   always fix (em/en dashes, emoji, eyebrows, broken platform rules)
   REVIEW  possible AI formulas, session jargon, label titles, missing figures or interaction:
           reread by hand, these are hints, not certain errors.
@@ -34,9 +39,11 @@ if not args:
     print(__doc__)
     sys.exit(2)
 path = args[0]
-src = open(path, encoding="utf-8", errors="ignore").read()
+kind = {".docx": "docx", ".pptx": "pptx", ".md": "md", ".markdown": "md", ".txt": "txt"}.get(
+    os.path.splitext(path)[1].lower(), "html")
+src = open(path, encoding="utf-8", errors="ignore").read() if kind == "html" else ""
 sibling = os.path.join(os.path.dirname(os.path.abspath(path)), "text.txt")
-if not text_file and os.path.exists(sibling):
+if kind == "html" and not text_file and os.path.exists(sibling):
     text_file = sibling
 script_text = open(text_file, encoding="utf-8", errors="ignore").read() if text_file else ""
 
@@ -89,14 +96,115 @@ class VisibleText(HTMLParser):
             self.stack[-1][2].append(data)
 
 
-p = VisibleText()
-p.feed(src)
+def xml_text(fragment, tag):
+    """Text of every <tag>...</tag> run in an Office XML fragment, joined."""
+    import html as _h
+    return _h.unescape("".join(re.findall(rf"<{tag}(?:\s[^>]*)?>([^<]*)</{tag}>", fragment)))
+
+
+def extract_office():
+    """Blocks of text from .docx/.pptx/.md/.txt, plus figure counts and per-section/slide figures."""
+    import zipfile
+    out_blocks, sections, slides = [], [], []
+    if kind == "docx":
+        z = zipfile.ZipFile(path)
+        doc = z.read("word/document.xml").decode("utf-8", "ignore")
+        current = None
+        for para in re.findall(r"<w:p[ >].*?</w:p>", doc, re.S):
+            style = re.search(r'<w:pStyle w:val="([^"]+)"', para)
+            style = style.group(1).lower() if style else ""
+            has_fig = bool(re.search(r"<pic:pic|<c:chart|<wp:inline|<wp:anchor|<v:shape", para))
+            text = re.sub(r"\s+", " ", xml_text(para, "w:t")).strip()
+            if text:
+                if style.startswith(("heading", "title", "titolo")) or re.match(r"heading\d|titolo\d", style):
+                    tag = "h1" if style in ("title", "heading1", "titolo1") else "h2"
+                    current = [text, 0]
+                    sections.append(current)
+                elif "<w:numPr>" in para or style.startswith(("list", "elenco")):
+                    tag = "li"
+                else:
+                    tag = "p"
+                out_blocks.append((tag, "", text))
+            if has_fig and current is not None:
+                current[1] += 1
+        figures = len(re.findall(r"<pic:pic|<c:chart", doc)) + len(re.findall(r"<w:tbl>", doc))
+    elif kind == "pptx":
+        z = zipfile.ZipFile(path)
+        names = sorted((n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
+                       key=lambda n: int(re.search(r"\d+", n.split("/")[-1]).group()))
+        figures = 0
+        for n in names:
+            xml = z.read(n).decode("utf-8", "ignore")
+            title = ""
+            for sp in re.findall(r"<p:sp>.*?</p:sp>", xml, re.S):
+                is_title = re.search(r'<p:ph[^>]*type="(?:title|ctrTitle)"', sp)
+                for ap in re.findall(r"<a:p>.*?</a:p>|<a:p/>", sp, re.S):
+                    t = re.sub(r"\s+", " ", xml_text(ap, "a:t")).strip()
+                    if not t:
+                        continue
+                    if is_title:
+                        title = (title + " " + t).strip()
+                    else:
+                        out_blocks.append(("li" if "<a:buChar" in ap or "<a:buAutoNum" in ap else "p", "", t))
+            if title:
+                out_blocks.append(("h2", "", title))
+            figs = len(re.findall(r"<p:pic>|<c:chart|<a:tbl>|dgm|<p:cxnSp>", xml))
+            figures += figs
+            rel = n.replace("slides/", "slides/_rels/") + ".rels"
+            notes = ""
+            if rel in z.namelist():
+                m = re.search(r'Target="\.\./notesSlides/(notesSlide\d+\.xml)"', z.read(rel).decode("utf-8", "ignore"))
+                if m and "ppt/notesSlides/" + m.group(1) in z.namelist():
+                    nx = z.read("ppt/notesSlides/" + m.group(1)).decode("utf-8", "ignore")
+                    body = [sp for sp in re.findall(r"<p:sp>.*?</p:sp>", nx, re.S) if 'type="body"' in sp]
+                    notes = re.sub(r"\s+", " ", " ".join(xml_text(b, "a:t") for b in body)).strip()
+                    if notes:
+                        out_blocks.append(("p", "notes", notes))
+            slides.append((title or n.split("/")[-1], figs, notes))
+    else:
+        text = open(path, encoding="utf-8", errors="ignore").read()
+        # fenced blocks come in pairs: a mermaid block is a figure, any other block is code, not prose
+        text = re.sub(r"```mermaid[^\n]*\n.*?```", "[[figure: mermaid]]", text, flags=re.S)
+        text = re.sub(r"```.*?```", "", text, flags=re.S)
+        figures = len(re.findall(r"!\[[^\]]*\]\(|\[\[figure: mermaid\]\]|<img\b", text))
+        current = None
+        for line in text.splitlines():
+            l = line.strip()
+            if not l:
+                continue
+            if l.startswith("#"):
+                t = l.lstrip("#").strip()
+                out_blocks.append(("h1" if l.startswith("# ") else "h2", "", t))
+                current = [t, 0]
+                sections.append(current)
+            elif re.match(r"([-*+]|\d+[.)])\s", l):
+                out_blocks.append(("li", "", re.sub(r"^([-*+]|\d+[.)])\s+", "", l)))
+            elif not l.startswith("|"):
+                out_blocks.append(("p", "", l))
+            if re.search(r"!\[[^\]]*\]\(|\[\[figure: mermaid\]\]|<img\b|^\|", l) and current is not None:
+                current[1] += 1
+    return out_blocks, figures, sections, slides
+
+
+class _NoHtml:
+    links, attr_texts = [], []
+
+
+if kind == "html":
+    p = VisibleText()
+    p.feed(src)
+    raw_blocks = p.blocks
+    office_figures, office_sections, office_slides = 0, [], []
+else:
+    p = _NoHtml()
+    raw_blocks, office_figures, office_sections, office_slides = extract_office()
 seen, blocks = set(), []
-for t, cls, txt in p.blocks:
+for t, cls, txt in raw_blocks:
     if t in BLOCK_TAGS and txt not in seen:
         seen.add(txt)
         blocks.append((t, cls, txt))
 alltext = "\n".join(txt for _, _, txt in blocks) + "\n" + "\n".join(p.attr_texts) + "\n" + script_text
+alltext = alltext.replace("\u2019", "'")  # typographic apostrophe, so «it’s» matches like «it's»
 
 out = {"BLOCK": [], "REVIEW": []}
 
@@ -129,7 +237,7 @@ if emoji:
 # ---------- AI formulas (English and Italian) ----------
 ai_rules = [
     # English
-    (r"\b(?:isn'?t|aren'?t|(?:it'?s|this is|that'?s|is|are)\s+not)\s+(?:just\s+|only\s+|about\s+)?[^.;:\n]{1,60}[,;:]\s*(?:it'?s|they'?re|but|this is)\b",
+    (r"\b(?:isn'?t|aren'?t|(?:it'?s|this is|that'?s|is|are)\s+not)\s+(?:just\s+|only\s+|about\s+)?[^.;:\n]{1,60}[,;:]\s*(?:it'?s|it is|they'?re|they are|but|this is|that is)\b",
      "antithesis “it's not X, it's Y”", "Say what it is, with the reason. The antithesis is the most recognizable formula."),
     (r"\bnot\s+(?:just|only)\s+[^.\n]{1,70}\bbut\s+(?:also\s+)?", "“not only... but also”", "One sentence with both facts, or two sentences."),
     (r"\bmore than (?:just )?an?\s+\w+", "“more than just a...”", "Say the real thing without contrasting it with a straw man."),
@@ -137,10 +245,10 @@ ai_rules = [
      "A claim title with a subject and a verb that states the conclusion."),
     (r"(?m),\s*(?:explained|illustrated|in brief|in short|in numbers|in practice|demystified|unpacked|decoded)\s*[.\n]?$",
      "title with a tail “X, explained”", "The title states the conclusion; the tail adds nothing."),
-    (r"\b(?:here'?s (?:why|how|what|the thing)|the truth is|the point is|the thing is|spoiler|in a nutshell|tl;dr|the bottom line|"
+    (r"\b(?:here'?s (?:why|how|what|the thing)|here is (?:why|how|what)|the truth is|the point is|the thing is|spoiler|in a nutshell|tl;dr|the bottom line|"
      r"let'?s dive in|let'?s break (?:it|this) down|what if (?:i|we) told you|ever wondered)\b",
      "reveal formula", "Drop the announcement and write the information."),
-    (r"\b(?:unlock\w*|unleash\w*|supercharg\w+|seamless(?:ly)?|elevat\w+|empower\w*|revolutioni[sz]\w+|game.?chang\w+|"
+    (r"\b(?:unlock\w*|unleash\w*|supercharg\w+|seamless(?:ly)?|elevat(?:es|ing)\b|elevate (?:your|the|our)|empower\w*|revolutioni[sz]\w+|game.?chang\w+|"
      r"cutting.?edge|next.?gen\w*|world.?class|best.?in.?class|all.?in.?one|effortless(?:ly)?|blazing(?:ly)? fast|"
      r"reimagin\w+|delve|tapestry|leverag\w+|synerg\w+|streamlin\w+|robust|holistic|take (?:your|it) to the next level|"
      r"say goodbye to|in today'?s (?:fast-paced )?world|end.to.end|tailored solutions?|360.degree view)\b",
@@ -154,9 +262,9 @@ ai_rules = [
      "A claim title with a subject and a verb that states the conclusion."),
     (r"(?m),\s*(?:illustrat[oaie]|spiegat[oaie]|in breve|in sintesi|in numeri|in pratica|nel dettaglio)\s*[.\n]?$",
      "title with a tail “X, illustrato”", "The title states the conclusion; the tail adds nothing."),
-    (r"\b(?:ecco (?:perché|come|cosa)|la verità è|il punto è|in poche parole|morale:)\b",
+    (r"\b(?:ecco (?:perché|come|cosa)|la verità è|il punto è|in poche parole)\b|\bmorale:",
      "reveal formula (it)", "Drop the announcement and write the information."),
-    (r"\b(?:sblocca\w*|potenzia\w*|rivoluzion\w+|senza soluzione di continuità|a portata di (?:click|clic|mano)|"
+    (r"\b(?:sblocca\w*|potenzi(?:a|ano|are|ate|amo|ando)\b|rivoluzion\w+|senza soluzione di continuità|a portata di (?:click|clic|mano)|"
      r"il futuro (?:di|del|della)|in pochi (?:click|clic)|semplice e veloce|scopri come|esperienza senza pari|"
      r"a 360 gradi|valore aggiunto|soluzione su misura|cambia le regole)\b",
      "brochure words (it)", "Write the specific thing that happens, with the number or the example."),
@@ -203,7 +311,7 @@ if ids:
            "A bare ID says nothing: link to the object with a readable name.")
 
 # ---------- structure ----------
-eyebrow_cls = re.findall(r"class\s*=\s*[\"'][^\"']*\b(eyebrow|kicker|overline|pretitle|pre-title|supertitle|section-label|section-tag)\b", src, re.I)
+eyebrow_cls = [] if kind != "html" else re.findall(r"class\s*=\s*[\"'][^\"']*\b(eyebrow|kicker|overline|pretitle|pre-title|supertitle|section-label|section-tag)\b", src, re.I)
 if eyebrow_cls:
     report("BLOCK", f"eyebrows above titles x{len(eyebrow_cls)}", sorted(set(eyebrow_cls)),
            "Remove the small label above the title: a claim title is enough.")
@@ -211,6 +319,12 @@ num = [txt for t, _, txt in blocks if re.fullmatch(r"[(\[]?0\d[)\].]?|(?:Step|Ph
 if num:
     report("REVIEW", f"decorative numbering x{len(num)}", num[:6],
            "01/02/03 only when the order is information (a real process). Otherwise remove it.")
+fillers = [t for t in titles if re.fullmatch(r"\W*(?:agenda|thank you|thanks|questions\??|q ?& ?a|summary|overview|"
+                                                r"grazie|domande\??|sommario|indice)\W*", t, re.I)]
+if fillers:
+    report("REVIEW", f"filler sections or slides x{len(fillers)}", fillers[:6],
+           "Every section or slide carries a claim. Drop agenda, thank-you and questions slides, or turn them into "
+           "the decision or the next step.")
 labels = [t for t in titles[1:] if len(t.split()) <= 3]
 if len(titles) > 3 and len(labels) > len(titles) / 2:
     report("REVIEW", f"label titles {len(labels)}/{len(titles)}", labels[:6],
@@ -223,17 +337,17 @@ if len(li) >= 8 and len(short) / len(li) > 0.6:
            "Complete sentences with a subject and a verb: the reader starts from zero.")
 paragraphs = [txt for t, _, txt in blocks if t in ("p", "figcaption", "dd")]
 words = sum(len(x.split()) for x in paragraphs)
-figures = len(re.findall(r"<svg\b|<canvas\b|<table\b|<img\b", src, re.I))
+figures = len(re.findall(r"<svg\b|<canvas\b|<table\b|<img\b", src, re.I)) if kind == "html" else office_figures
 if words < 250:
     report("REVIEW", f"little explanatory text ({words} words in paragraphs and captions)", [],
            "Show AND tell: every figure has a paragraph next to it saying what it shows and what it implies.")
 if figures == 0:
-    report("REVIEW", "no figures (svg, canvas, table, image)", [],
+    report("REVIEW", "no figures (charts, diagrams, tables, images)", [],
            "Every key concept should have a visual form.")
 # figures per section: small SVGs (icons) do not count
 body = re.sub(r"<script.*?</script>|<style.*?</style>", "", src, flags=re.S | re.I)
 sections = re.split(r"<h2\b", body, flags=re.I)[1:]
-if sections:
+if kind == "html" and sections:
     def large(m):
         vb = re.search(r'viewBox="\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)', m)
         return not vb or float(vb.group(1)) * float(vb.group(2)) > 20000
@@ -247,11 +361,27 @@ if sections:
     if len(bare) > len(sections) / 2:
         report("REVIEW", f"sections without a figure {len(bare)}/{len(sections)}", bare[:6],
                "Show AND tell: almost every section has its own visual form (diagram, chart, table, real example).")
-interactive = len(re.findall(r"<button\b|<input\b|<select\b|<details\b|data-step|data-tour|data-view|data-beat|"
+if kind in ("docx", "md") and len(office_sections) >= 2:
+    bare = [t[:60] for t, n in office_sections if n == 0]
+    if len(bare) > len(office_sections) / 2:
+        report("REVIEW", f"sections without a figure {len(bare)}/{len(office_sections)}", bare[:6],
+               "Show AND tell: almost every section has its own figure (chart, diagram, table, the real thing) "
+               "next to the paragraph that explains it.")
+if kind == "pptx" and office_slides:
+    bare = [t[:60] for t, n, _ in office_slides if n == 0]
+    if len(bare) > len(office_slides) / 2:
+        report("REVIEW", f"slides without a figure {len(bare)}/{len(office_slides)}", bare[:6],
+               "One figure per slide, large: a native chart, a diagram drawn with shapes, the real thing.")
+    no_notes = [t[:60] for t, _, nt in office_slides if len(nt.split()) < 8]
+    if no_notes:
+        report("REVIEW", f"slides without speaker notes {len(no_notes)}/{len(office_slides)}", no_notes[:6],
+               "The full explanation, numbers and sources go in the speaker notes, written as what the presenter "
+               "would say (references/formats.md, section 4).")
+interactive = 0 if kind != "html" else len(re.findall(r"<button\b|<input\b|<select\b|<details\b|data-step|data-tour|data-view|data-beat|"
                              r"addEventListener\(\s*['\"](?:click|input|change|pointer)", src, re.I))
-animated = len(re.findall(r"@keyframes|<animate|requestAnimationFrame|IntersectionObserver|\.animate\(|gsap\.|new p5\(|"
+animated = 0 if kind != "html" else len(re.findall(r"@keyframes|<animate|requestAnimationFrame|IntersectionObserver|\.animate\(|gsap\.|new p5\(|"
                           r"getContext\(\s*['\"]webgl", src, re.I))
-if interactive == 0 and animated == 0:
+if kind == "html" and interactive == 0 and animated == 0:
     report("REVIEW", "no interactive or animated element", [],
            "Where it helps understanding: a guided tour of a diagram, today/proposed, “what if”, “?” on steps, "
            "details in <details>. See references/motion-and-interaction.md.")
@@ -275,12 +405,12 @@ if len(tiles) >= 3 and len(numbers) >= 3:
 
 # ---------- platform rules (claude.ai artifact contract) ----------
 platform = "REVIEW" if standalone else "BLOCK"
-if not re.search(r"<title>[^<]{2,}</title>", src[:8192], re.I):
+if kind == "html" and not re.search(r"<title>[^<]{2,}</title>", src[:8192], re.I):
     report("BLOCK", "no <title> in the first 8 KB", [], "A two-to-four-word name at the top of the file.")
-if not standalone and re.search(r"<!doctype|<html\b|<head\b|<body\b", src, re.I):
+if kind == "html" and not standalone and re.search(r"<!doctype|<html\b|<head\b|<body\b", src, re.I):
     report("BLOCK", "doctype/html/head/body tags in the file", [],
            "claude.ai adds the skeleton when publishing: write only the content (or use --standalone).")
-if "prefers-color-scheme" not in src and "color-scheme: dark" not in src.replace("color-scheme:dark", "color-scheme: dark"):
+if kind == "html" and "prefers-color-scheme" not in src and "color-scheme: dark" not in src.replace("color-scheme:dark", "color-scheme: dark"):
     report("REVIEW", "no dark theme", [], "Define light and dark tokens (or commit to one look on purpose and declare color-scheme).")
 moves = re.search(r"@keyframes|transition\s*:|requestAnimationFrame|gsap\.|animate\(|IntersectionObserver", src)
 if moves and "prefers-reduced-motion" not in src:
@@ -314,9 +444,11 @@ if "viewport-fit-sides" in src and not re.search(r"max\(\s*16px\s*,\s*env\(safe-
 
 # ---------- output ----------
 print(f"check.py  {path}")
-print(f"text: {words} words in paragraphs/captions, {len(titles)} titles, {figures} figures, "
-      f"{interactive} interactive controls, {animated} animation signs, {len(p.links)} links"
-      + (f"; also read {os.path.basename(text_file)}" if text_file else "; script-written text not read (no text.txt)"))
+print(f"text ({kind}): {words} words in paragraphs/captions/notes, {len(titles)} titles, {figures} figures, "
+      + (f"{interactive} interactive controls, {animated} animation signs, {len(p.links)} links" if kind == "html"
+         else f"{len(office_slides)} slides" if kind == "pptx" else f"{len(office_sections)} sections")
+      + ("" if kind != "html" else f"; also read {os.path.basename(text_file)}" if text_file
+         else "; script-written text not read (no text.txt)"))
 for level in ("BLOCK", "REVIEW"):
     for rule, examples, advice in out[level]:
         print(f"\n[{level}] {rule}\n  -> {advice}")

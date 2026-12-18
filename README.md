@@ -1,90 +1,96 @@
-# artifact-dataviz
+# unslop-artifacts
 
-A skill for AI agents that build **show-and-tell HTML pages**: explainers, reports, client proposals and concept presentations where every important idea gets a visual form *and* a complete written explanation next to it.
+A skill for AI agents that make **presentable outputs that show and tell**: HTML pages and artifacts, documents and reports, slide decks, infographics and carousels, chat previews and canvases. Every important idea gets a visual form *and* a complete written explanation next to it, written for a reader who never saw the conversation that produced it.
 
-It was written for Claude artifacts (single-page HTML published on claude.ai) and works for any self-contained HTML page. It follows the [Agent Skills](https://agentskills.io) format and installs as a Claude Code plugin.
+It follows the open [Agent Skills](https://agentskills.io) format, so it works with Claude Code, claude.ai, Codex, ChatGPT, GitHub Copilot, Gemini CLI, Antigravity, Cursor and the other agents that read skills. It also installs as a Claude Code plugin.
 
 ## Why
 
-Agent-made pages fail in two opposite ways. Some are walls of text, others are decoration that nobody can interpret. They also leak the working session (“as discussed”, “option B”, “v3”), use the formulas readers now recognize as generated (“it's not X, it's Y”, tricolons, em dashes everywhere), and state inferred facts as certain. This skill gives the agent a procedure that produces something else: a page that a person who never saw the conversation can read on their phone and understand.
+Agent-made presentations, reports and pages fail in two opposite ways. Some are walls of text, others are decoration that nobody can interpret. They leak the working session ("as discussed", "option B", "v3"), use the formulas readers now recognize as generated ("it's not X, it's Y", tricolons, em dashes everywhere), state inferred facts as certain, and look like every other AI output. This skill gives the agent a procedure that produces something else: work that a person who did not follow the project can read and understand, on a phone, in a meeting or on paper.
 
 ## What the agent does with it
 
-- Writes a **reader card** and a **fact inventory** before any markup, so the page explains what the reader does not know, and asks about inferred claims instead of inventing them.
-- Plans the page as an **argument**: claim titles, one figure per section, a paragraph that explains each figure, details on demand.
-- Shows **the real thing** (the email and the draft it produces, the quote, the message), rebuilt in HTML.
-- Chooses the visual form from the concept: styled flowcharts that re-flow on phones, waffle charts, before/after on the same figure, explorable “what if” sliders.
-- Adds motion and interaction only where they do a job, with **twelve tested recipes** (guided tour, a dot traveling along a flow, scrollytelling that does not break when scrolling back, count-ups, tooltips on steps, p5.js, shaders, three.js) and animator-style curves instead of preset easing.
-- Adds a **“Present” mode** when the page will be shown in a call: the page still reads by scrolling and becomes a slide deck with speaker notes at the press of a button.
+- Writes a **reader card** and a **fact inventory** before anything else, so the output explains what the reader does not know, and asks about inferred claims instead of inventing them.
+- **Chooses the medium** from how the output will be used (page, document, deck, infographic, chat preview), and rebuilds the layout when the same content goes into several media.
+- Plans the output as an **argument**: claim titles, one figure per section or slide, an explanation for each figure, details on demand.
+- Shows **the real thing** (the email and the draft it produces, the quote, the message), rebuilt in the medium.
+- Picks the visual form from the concept: styled flowcharts that re-flow on phones, unit charts, before/after on the same figure, "what if" sliders in pages and scenario tables in static media, native editable charts in decks and documents.
+- In HTML, adds motion and interaction only where they do a job, with **twelve tested recipes** (guided tour, a dot traveling along a flow, scrollytelling that does not break when scrolling back, count-ups, tooltips on steps, p5.js, shaders, three.js), animator-style curves, and a tested **"Present" mode** that turns a page into slides with speaker notes.
 - Applies the recipient's **brand** or a direction taken from the subject, and avoids the current AI looks.
-- Runs two **check scripts**: screenshots on desktop and phone in light and dark theme under the claude.ai artifact CSP, and a text check for AI formulas (English and Italian), session jargon, dashes, eyebrows, sections without figures and missing interaction.
+- Runs **checks**: a text check for HTML, Word, PowerPoint and Markdown files (AI formulas in English and Italian, session jargon, dashes, label titles, sections or slides without figures, slides without speaker notes), and screenshots of HTML pages on desktop and phone, light and dark.
 
 ## Results
 
-Two realistic requests, made by a fresh agent without and with the skill (details and method in [`evals/`](evals/)). These first measurements were taken with the original Italian-language version of the skill, on the same scenarios in Italian; this English version has the same rules.
+Two realistic requests, made by a fresh agent without and with the skill (details and method in [`evals/`](evals/)). These first measurements were taken with the original Italian-language version of the skill on HTML pages, on the same scenarios in Italian; this English version has the same rules.
 
 | | Without the skill | With the skill |
 |---|---|---|
 | Explanatory text | 366 and 611 words | 1,331 and 1,156 words |
 | Figures | 2 and 2 | 7 and 6 |
-| Interaction | none | 9 to 28 controls: guided tours, “?” on steps, simulators, presentation mode |
+| Interaction | none | 9 to 28 controls: guided tours, "?" on steps, simulators, presentation mode |
 | The real thing (email and draft, quote) | no | yes |
 | Inferred facts | written as certain in one page | listed as questions for the user |
 
 ## Install
 
-### Claude Code, as a plugin
+Install paths come from each product's documentation, checked on 2026-12-18. Only the Claude Code plugin install has been tested end to end so far.
 
-```
-/plugin marketplace add Alessandro-Pezzano/artifact-dataviz
-/plugin install artifact-dataviz@artifact-dataviz
-```
+| Agent | How |
+|---|---|
+| **Claude Code** | As a plugin: `/plugin marketplace add alepezzclaude/unslop-artifacts`, then `/plugin install unslop-artifacts@unslop-artifacts` (invoked as `/unslop-artifacts:unslop-artifacts`). Or copy `skills/unslop-artifacts` into `~/.claude/skills/` |
+| **claude.ai and Claude apps** | Customize, Skills, Add, Upload skill: a ZIP with the `unslop-artifacts` folder at its top level. Or Plugins, Add marketplace, `alepezzclaude/unslop-artifacts`. Code execution must be on |
+| **Codex** (CLI, IDE, ChatGPT desktop app) | `$skill-installer install https://github.com/alepezzclaude/unslop-artifacts/tree/main/skills/unslop-artifacts`, or `codex plugin marketplace add alepezzclaude/unslop-artifacts`, or copy the folder into `~/.agents/skills/` |
+| **ChatGPT** (web) | Plugins, Skills, Add, Upload from your computer (the same ZIP). Personal skills are documented for Business, Enterprise, Healthcare and Edu plans. Scripts do not run in standard Chat; the rules still apply |
+| **GitHub Copilot** (CLI, VS Code) | `gh skill install alepezzclaude/unslop-artifacts unslop-artifacts`, or copy the folder into `~/.copilot/skills/` or `~/.agents/skills/` |
+| **Gemini CLI** | `gemini skills install https://github.com/alepezzclaude/unslop-artifacts --path skills/unslop-artifacts` |
+| **Gemini app** | Skills page, upload the ZIP (web or Mac app). If the upload refuses the `.mjs` script, upload the folder without `scripts/` |
+| **Antigravity, Cursor, Amp, OpenCode, goose, Devin and others** | Copy the folder into `~/.agents/skills/` (user) or `.agents/skills/` (project), the folder most agents read. Antigravity also takes `agy plugin install https://github.com/alepezzclaude/unslop-artifacts` |
+| **Any agent, with the skills CLI** | `npx skills add alepezzclaude/unslop-artifacts -g` ([skills.sh](https://skills.sh); it detects the agents you have) |
 
-The same from a terminal: `claude plugin marketplace add Alessandro-Pezzano/artifact-dataviz`, then `claude plugin install artifact-dataviz@artifact-dataviz`. As a plugin skill it is invoked as `/artifact-dataviz:artifact-dataviz`, and the agent also loads it on its own when you ask for an artifact.
-
-### Claude Code, as a personal skill
-
-Copy the skill folder into your skills directory:
+To make the ZIP for the upload-based apps:
 
 ```bash
-git clone https://github.com/Alessandro-Pezzano/artifact-dataviz.git
-cp -r artifact-dataviz/skills/artifact-dataviz ~/.claude/skills/
+git clone https://github.com/alepezzclaude/unslop-artifacts.git
+cd unslop-artifacts/skills && zip -r ../unslop-artifacts.zip unslop-artifacts
 ```
 
-### Other agents
+After installing, just ask for the output ("make a one-page explainer of this automation for the client", "turn these notes into a deck for Thursday's call"); agents load the skill when the request matches its description.
 
-With the [skills CLI](https://skills.sh): `npx skills add https://github.com/Alessandro-Pezzano/artifact-dataviz --skill artifact-dataviz`. Agents that support the Agent Skills format can load the `skills/artifact-dataviz` folder from their own skills directory.
+## What the scripts do
 
-### claude.ai
+Both scripts are optional; the skill works without them. They run only on your machine.
 
-Zip the `skills/artifact-dataviz` folder and upload it as a custom skill, following Anthropic's guide [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude). The check scripts need a computer with Node and Python, so on claude.ai the agent follows the rules without running them.
+- `scripts/check.py` (Python 3, standard library only) reads the file you pass it (`.html`, `.docx`, `.pptx`, `.md`, `.txt`) and prints a report. It does not write files or use the network.
+- `scripts/screenshot.mjs` (Node 22 or later, no dependencies) copies your HTML page to a temporary folder, starts a local headless Chrome or Chromium with remote debugging on a random localhost port, takes screenshots and saves them, plus the page's visible text, in the folder you choose. The page itself may load the fonts and libraries it references from public CDNs. Nothing else is sent anywhere. Set `CHROME_PATH` to choose the browser.
+- Rendering documents and decks to images, when you want to look at them, uses LibreOffice and `pdftoppm` if you have them (`references/formats.md`, section 7).
 
 ## Requirements
 
 - For the rules alone: nothing.
-- For the check scripts: Python 3, Node 22 or later, and Chrome or Chromium. `screenshot.mjs` looks for a Playwright download and the usual Chrome locations on Linux, macOS and Windows; set `CHROME_PATH` to point it at a specific browser.
-- Claude's built-in skills `artifact-design`, `dataviz` and `artifact-diagramming` are used when your environment provides them (Claude Code with artifacts, claude.ai). Without them, the skill falls back to its own summary of the platform rules in `references/page-contract.md`.
+- For the checks: Python 3; for HTML screenshots, Node 22 or later and Chrome or Chromium; for document and deck previews, LibreOffice and poppler-utils.
+- Format tools your agent already has are used when available: for Claude artifacts the built-in `artifact-design`, `dataviz` and `artifact-diagramming` skills, for Office files `docx` and `pptx` skills or libraries. Without them the skill falls back to its own notes (`references/page-contract.md`, `references/formats.md`).
 
 ## Make it yours
 
-- **Brands.** Copy `references/brands/_template.md` to `references/brands/<your-brand>.md` and fill it from the brand's own sources. The skill uses it when a page goes to that client or presents your own work.
-- **House rules.** Add your own corrections to `SKILL.md` (“What never goes in”) or to `references/writing.md`. The precedence list in `SKILL.md` says which rule wins when two conflict.
+- **Brands.** Copy `references/brands/_template.md` to `references/brands/<your-brand>.md` and fill it from the brand's own sources. The skill uses it when an output goes to that client or presents your own work.
+- **House rules.** Add your own corrections to `SKILL.md` ("What never goes in") or to `references/writing.md`. The precedence list in `SKILL.md` says which rule wins when two conflict.
 
 ## Layout
 
 ```
-.claude-plugin/          plugin and marketplace manifests for Claude Code
-skills/artifact-dataviz/
+.claude-plugin/          plugin and marketplace manifests (Claude Code, claude.ai, ChatGPT desktop, skills CLI)
+skills/unslop-artifacts/
   SKILL.md               the procedure, the section contract, the budget, what never goes in
-  references/            page contract, writing, visual forms, motion and interaction,
+  agents/openai.yaml     display name and default prompt for Codex and ChatGPT
+  references/            formats, page contract, writing, visual forms, motion and interaction,
                          presentations, brand and direction, patterns, sources
-  scripts/               screenshot.mjs and check.py
+  scripts/               check.py and screenshot.mjs
 evals/                   two test scenarios, how to run them, first results
 ```
 
 ## Credits
 
-This skill builds on the work of others, credited in [`NOTICE`](NOTICE) and [`references/sources.md`](skills/artifact-dataviz/references/sources.md): motion-kit by Hugh Phan (MIT), taste-skill by Leonxlnx (MIT), unslop by Damir Sokolovsky (CC BY 4.0), Impeccable by Paul Bakaus (Apache 2.0), and the explorable-explanations tradition of Bret Victor and Nicky Case.
+This skill builds on the work of others, credited in [`NOTICE`](NOTICE) and [`references/sources.md`](skills/unslop-artifacts/references/sources.md): motion-kit by Hugh Phan (MIT), taste-skill by Leonxlnx (MIT), unslop by Damir Sokolovsky (CC BY 4.0), Impeccable by Paul Bakaus (Apache 2.0), and the explorable-explanations tradition of Bret Victor and Nicky Case. It is an independent project, not affiliated with those authors.
 
 ## License
 
@@ -94,4 +100,4 @@ MIT, see [`LICENSE`](LICENSE). Third-party notices in [`NOTICE`](NOTICE).
 
 ## In italiano
 
-`artifact-dataviz` è una skill per agenti AI che costruiscono pagine HTML “show and tell”: spiegazioni, report, proposte per clienti e presentazioni in cui ogni concetto ha una forma visiva e, accanto, una spiegazione scritta per intero. È nata per gli artifact di Claude e funziona per qualunque pagina HTML singola. La skill è in inglese; il controllo dei testi riconosce le formule da AI sia in inglese sia in italiano, e le regole di scrittura hanno una sezione dedicata alle pagine in italiano. Per installarla segui le istruzioni qui sopra.
+`unslop-artifacts` è una skill per agenti AI che producono output presentabili «show and tell»: pagine HTML e artifact, documenti e report, presentazioni, infografiche e caroselli, anteprime e canvas nelle chat. Ogni concetto ha una forma visiva e, accanto, una spiegazione scritta per intero, pensata per chi non ha seguito il lavoro. Segue il formato aperto Agent Skills, quindi funziona con Claude, Codex, ChatGPT, Copilot, Gemini e gli altri agenti che leggono le skill. La skill è in inglese; il controllo dei testi riconosce le formule da AI sia in inglese sia in italiano, e le regole di scrittura hanno una sezione per gli output in italiano. Per installarla segui la tabella qui sopra.
