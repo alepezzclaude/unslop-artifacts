@@ -1,0 +1,12 @@
+# local handover notes (not published)
+BLUEPRINT.md
+# test output
+out/
+screenshots/
+*.png
+!.claude-plugin/icon.png
+!docs/*.png
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/

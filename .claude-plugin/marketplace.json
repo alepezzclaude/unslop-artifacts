@@ -1,0 +1,12 @@
+{
+  "name": "artifact-dataviz",
+  "description": "A skill for show-and-tell HTML artifacts that explain, present and report",
+  "owner": { "name": "Alessandro Pezzano" },
+  "plugins": [
+    {
+      "name": "artifact-dataviz",
+      "source": "./",
+      "description": "Show-and-tell HTML artifacts: a visual form and a complete written explanation for every concept"
+    }
+  ]
+}

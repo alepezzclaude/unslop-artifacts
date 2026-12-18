@@ -1,0 +1,56 @@
+artifact-dataviz
+Copyright (c) 2026 Alessandro Pezzano. Licensed under the MIT License (see LICENSE).
+
+This skill adapts ideas and small amounts of material from the following works.
+Thank you to their authors.
+
+-------------------------------------------------------------------------------
+motion-kit / motion-designer skill
+https://github.com/hughminhphan/motion-kit
+Copyright (c) 2026 Hugh Phan. MIT License.
+Used in: skills/artifact-dataviz/references/motion-and-interaction.md
+(the named cubic-bezier curves kit.land, kit.heavy, kit.whip, kit.reveal,
+kit.leave, kit.drift, the duration-from-distance-and-weight rule, the
+lead-and-uneven-reactions rule and related motion guidance, summarized).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+-------------------------------------------------------------------------------
+taste-skill
+https://github.com/Leonxlnx/taste-skill
+Copyright (c) 2026 Leonxlnx. MIT License.
+Used in: the catalog of AI-looking design "tells", motion timing references and
+copy rules, rewritten and summarized in references/ (no code copied).
+The MIT permission notice above applies to this work as well.
+
+-------------------------------------------------------------------------------
+unslop
+https://github.com/heydamir/unslop
+By Damir Sokolovsky (@heydamir). Licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Adapted (rewritten and shortened) in references/brand-and-direction.md and
+references/sources.md: the "template test", the method for taking a direction from the subject and
+parts of the anti-slop checklist. Changes were made.
+
+-------------------------------------------------------------------------------
+Impeccable
+https://github.com/pbakaus/impeccable
+By Paul Bakaus. Apache License 2.0.
+Principles referenced and summarized (quality floor, bans on eyebrows, hero
+metrics and gradient text, the "Read" mode for pages meant to be understood).
+No code or text copied.
+
+-------------------------------------------------------------------------------
+Other references (ideas and public posts, credited in references/sources.md):
+"20 tricks to UNSLOP your site" by Julian Xu; the cinematic website tutorial by
+Viktor Oddy (MotionSites); the public Claude artifact "The Last Boring Slide"
+(analysis of its staging only, no code reused); explorable explanations by Bret
+Victor and Nicky Case.
