@@ -2,6 +2,7 @@
 
 ## 1.1.0 (2026-12-18)
 
+- Bilingual: new `references/writing-it.md`, written in Italian, with the AI tells specific to Italian (calques from English, stock openings and closings, bureaucratic phrasing, typography, forms of address); `check.py` detects the language (`--lang` to force it) and applies the Italian checks; `README.it.md`.
 - Renamed from `artifact-dataviz` to `unslop-artifacts`; the repository moved to `alepezzclaude/unslop-artifacts`.
 - The skill now covers any presentable output: HTML pages and artifacts, documents and reports, slide decks, infographics and carousels, canvases, Markdown destinations. New `references/formats.md` (choosing the medium, what replaces interaction in static media, building and checking each format).
 - `SKILL.md`: medium step in the procedure, section contract and budget valid for every medium, filler slides added to what never goes in, agent-neutral wording.

@@ -6,6 +6,7 @@ Public repository of the `unslop-artifacts` skill: show-and-tell for any present
 - `skills/unslop-artifacts/`: the skill (Agent Skills format). `SKILL.md` stays under 500 lines; references are one level deep.
 - `.claude-plugin/`: `plugin.json` and `marketplace.json` (plugin at the repository root, `"source": "./"`). Entry name and manifest name must stay identical.
 - `evals/`: test scenarios, method, results.
+- Bilingual: the procedure is in English; the Italian writing rules are in `references/writing-it.md` (written in Italian) and mirrored by the `it_rules` block of `scripts/check.py`. Change both together. `README.it.md` mirrors `README.md`.
 - `NOTICE`: third-party credits. Update it whenever material from another project is adapted.
 
 ## Rules

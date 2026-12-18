@@ -1,12 +1,20 @@
 # unslop-artifacts
 
+*Leggi in italiano: [README.it.md](README.it.md)*
+
 A skill for AI agents that make **presentable outputs that show and tell**: HTML pages and artifacts, documents and reports, slide decks, infographics and carousels, chat previews and canvases. Every important idea gets a visual form *and* a complete written explanation next to it, written for a reader who never saw the conversation that produced it.
 
-It follows the open [Agent Skills](https://agentskills.io) format, so it works with Claude Code, claude.ai, Codex, ChatGPT, GitHub Copilot, Gemini CLI, Antigravity, Cursor and the other agents that read skills. It also installs as a Claude Code plugin.
+It works in **English and Italian**, and it follows the open [Agent Skills](https://agentskills.io) format, so it works with Claude Code, claude.ai, Codex, ChatGPT, GitHub Copilot, Gemini CLI, Antigravity, Cursor and the other agents that read skills. It also installs as a Claude Code plugin.
 
 ## Why
 
 Agent-made presentations, reports and pages fail in two opposite ways. Some are walls of text, others are decoration that nobody can interpret. They leak the working session ("as discussed", "option B", "v3"), use the formulas readers now recognize as generated ("it's not X, it's Y", tricolons, em dashes everywhere), state inferred facts as certain, and look like every other AI output. This skill gives the agent a procedure that produces something else: work that a person who did not follow the project can read and understand, on a phone, in a meeting or on paper.
+
+## English and Italian
+
+AI-generated text gives itself away differently in each language. English has plenty of guides and skills that teach agents to avoid "delve", "it's not X, it's Y" and em dashes everywhere; Italian has almost none, and Italian written by a model has tells of its own: calques from English ("giocare un ruolo chiave", "andiamo a vedere", "fare senso"), stock openings and closings ("In un mondo in cui...", "In sintesi"), bureaucratic phrasing, Title Case headings, dashes that Italian rarely uses, wrong accents.
+
+This skill handles both in one place. The procedure, the section contract and the design rules are the same in every language; the writing rules come in two versions: `references/writing.md` for English and `references/writing-it.md`, written in Italian, for Italian. The checker detects the language of the text and applies the right set of rules.
 
 ## What the agent does with it
 
@@ -17,11 +25,11 @@ Agent-made presentations, reports and pages fail in two opposite ways. Some are 
 - Picks the visual form from the concept: styled flowcharts that re-flow on phones, unit charts, before/after on the same figure, "what if" sliders in pages and scenario tables in static media, native editable charts in decks and documents.
 - In HTML, adds motion and interaction only where they do a job, with **twelve tested recipes** (guided tour, a dot traveling along a flow, scrollytelling that does not break when scrolling back, count-ups, tooltips on steps, p5.js, shaders, three.js), animator-style curves, and a tested **"Present" mode** that turns a page into slides with speaker notes.
 - Applies the recipient's **brand** or a direction taken from the subject, and avoids the current AI looks.
-- Runs **checks**: a text check for HTML, Word, PowerPoint and Markdown files (AI formulas in English and Italian, session jargon, dashes, label titles, sections or slides without figures, slides without speaker notes), and screenshots of HTML pages on desktop and phone, light and dark.
+- Runs **checks**: a text check for HTML, Word, PowerPoint and Markdown files (AI formulas and calques in English and Italian, with the language detected automatically, session jargon, dashes, label titles, sections or slides without figures, slides without speaker notes), and screenshots of HTML pages on desktop and phone, light and dark.
 
 ## Results
 
-Two realistic requests, made by a fresh agent without and with the skill (details and method in [`evals/`](evals/)). These first measurements were taken with the original Italian-language version of the skill on HTML pages, on the same scenarios in Italian; this English version has the same rules.
+Two realistic requests, made by a fresh agent without and with the skill (details and method in [`evals/`](evals/)). These first measurements were taken with the original Italian-language version of the skill on HTML pages, on the same scenarios in Italian; this version has the same rules.
 
 | | Without the skill | With the skill |
 |---|---|---|
@@ -82,7 +90,7 @@ Both scripts are optional; the skill works without them. They run only on your m
 skills/unslop-artifacts/
   SKILL.md               the procedure, the section contract, the budget, what never goes in
   agents/openai.yaml     display name and default prompt for Codex and ChatGPT
-  references/            formats, page contract, writing, visual forms, motion and interaction,
+  references/            formats, page contract, writing (English) and writing-it (Italian), visual forms, motion and interaction,
                          presentations, brand and direction, patterns, sources
   scripts/               check.py and screenshot.mjs
 evals/                   two test scenarios, how to run them, first results
@@ -100,4 +108,4 @@ MIT, see [`LICENSE`](LICENSE). Third-party notices in [`NOTICE`](NOTICE).
 
 ## In italiano
 
-`unslop-artifacts` è una skill per agenti AI che producono output presentabili «show and tell»: pagine HTML e artifact, documenti e report, presentazioni, infografiche e caroselli, anteprime e canvas nelle chat. Ogni concetto ha una forma visiva e, accanto, una spiegazione scritta per intero, pensata per chi non ha seguito il lavoro. Segue il formato aperto Agent Skills, quindi funziona con Claude, Codex, ChatGPT, Copilot, Gemini e gli altri agenti che leggono le skill. La skill è in inglese; il controllo dei testi riconosce le formule da AI sia in inglese sia in italiano, e le regole di scrittura hanno una sezione per gli output in italiano. Per installarla segui la tabella qui sopra.
+La documentazione completa in italiano è in [README.it.md](README.it.md).

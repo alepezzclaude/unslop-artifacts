@@ -1,4 +1,4 @@
-# Writing the artifact
+# Writing the output
 
 These rules come from reviewers' corrections on real artifacts over many months, and from the questions readers asked when a page left them guessing. An artifact needs the opposite of a chat message or a quick email, where shorter is better: here the reader needs complete sentences, a few extra words, and no skipped steps.
 
@@ -80,18 +80,9 @@ These are the signals that make readers say "an AI wrote this". Reviewers flag t
 | Em dashes (`&mdash;`, U+2014) and en dashes (`&ndash;`, U+2013) as a habit | `The draft &mdash; always checked &mdash; goes out` | A comma, colon, period or plain hyphen: "The draft goes out only after a person has checked it." |
 | An "In short" box every three paragraphs | | A good statement title and one clear paragraph are enough |
 
-### If the page is in Italian
+### If the output is in Italian
 
-The bundled checker recognizes these formulas in Italian as well as in English. The Italian forms to watch for:
-
-- the antithesis «non è X, è Y» («Il modello non è un costo, è una risorsa»);
-- the number slogan «tre X, un Y» («Tre analisi, un prezzo»);
-- «non solo... ma anche»;
-- the title tail «X, illustrato», «X, in breve», «X, in sintesi»;
-- announcements such as «ecco perché», «ecco come», «il punto è», «la verità è»;
-- brochure words: «sblocca», «potenzia», «a 360 gradi», «soluzione su misura», «senza soluzione di continuità».
-
-Italian pages also follow Italian typography and forms of address: low quotes «» for quotations and label names, the typographic apostrophe (l’automazione, not l'automazione), a real ellipsis (…), and the decimal comma (0,7 and 109,67, not 0.7 and 109.67). Use «tu» for the user and close partners, «voi» for a company team, and «Lei» for investors and institutional clients.
+Italian has its own AI tells: calques from English («giocare un ruolo chiave», «andiamo a vedere»), stock openings and closings («In un mondo in cui», «In sintesi»), bureaucratic phrasing, Title Case headings, dashes that Italian rarely uses. Read `writing-it.md` (written in Italian) instead of this section and section 11; everything else in this file applies as is.
 
 ## 6. Keep the kitchen out
 

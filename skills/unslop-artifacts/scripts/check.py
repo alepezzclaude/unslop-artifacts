@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a show-and-tell output before delivering it.
 
-Usage:  python3 -I check.py FILE [--text text.txt] [--technical-reader] [--standalone]
+Usage:  python3 -I check.py FILE [--text text.txt] [--technical-reader] [--standalone] [--lang en|it]
 
 FILE can be an HTML page (.html), a Word document (.docx), a PowerPoint deck (.pptx), Markdown (.md)
 or plain text (.txt). The copy rules apply to all of them; the platform rules (CSP, skeleton, themes,
@@ -12,6 +12,9 @@ slides without speaker notes.
                     written by scripts (guided tours, simulators, language switchers). If omitted,
                     text.txt next to the page is used when present.
 --technical-reader  skip the technical-jargon check (the reader knows the terms).
+--lang en|it        the language of the output; detected from the text when omitted. Italian outputs also get
+                    the checks of references/writing-it.md (calques from English, stock openings and closings,
+                    bureaucratic phrasing, Title Case headings, wrong accents).
 --standalone        HTML only: a standalone HTML file, not a claude.ai artifact: a doctype is fine and
                     the CDN allowlist rules become advice.
 
@@ -31,6 +34,11 @@ text_file = None
 if "--text" in argv:
     i = argv.index("--text")
     text_file = argv[i + 1] if i + 1 < len(argv) else None
+    del argv[i:i + 2]
+lang_arg = None
+if "--lang" in argv:
+    i = argv.index("--lang")
+    lang_arg = argv[i + 1] if i + 1 < len(argv) else None
     del argv[i:i + 2]
 technical = "--technical-reader" in argv
 standalone = "--standalone" in argv
@@ -205,6 +213,10 @@ for t, cls, txt in raw_blocks:
         blocks.append((t, cls, txt))
 alltext = "\n".join(txt for _, _, txt in blocks) + "\n" + "\n".join(p.attr_texts) + "\n" + script_text
 alltext = alltext.replace("\u2019", "'")  # typographic apostrophe, so «it’s» matches like «it's»
+_low = " " + re.sub(r"\s+", " ", alltext.lower()) + " "
+_it = sum(_low.count(w) for w in (" il ", " che ", " di ", " della ", " per ", " non ", " una ", " sono ", " è ", " gli ", " nel "))
+_en = sum(_low.count(w) for w in (" the ", " and ", " of ", " to ", " is ", " for ", " that ", " with ", " are ", " this "))
+lang = lang_arg or ("it" if _it > _en * 1.2 else "en" if _en > _it * 1.2 else "mixed")
 
 out = {"BLOCK": [], "REVIEW": []}
 
@@ -274,8 +286,52 @@ for rx, name, advice in ai_rules:
     if n:
         report("REVIEW", f"{name} x{n}", h, advice)
 
+# Italian-specific tells (references/writing-it.md)
+if lang in ("it", "mixed"):
+    it_rules = [
+        (r"\b(?:in un mondo in cui|nell'era (?:dell'|della |del |digitale)|oggi più che mai|viviamo in un'epoca|"
+         r"scopriamo insieme|vediamo (?:insieme|nel dettaglio)|facciamo chiarezza|partiamo dalle basi|andiamo con ordine|"
+         r"immergiamoci|tirando le somme|il futuro è già qui|le possibilità sono infinite|ottima domanda)\b"
+         r"|(?:^|\n)\s*(?:in sintesi|in conclusione|per concludere|insomma)\b",
+         "stock opening or closing (it)", "The first sentence says who, what and why now; the last one adds the decision "
+         "or the next step. See writing-it.md, section 2."),
+        (r"\b(?:è importante sottolineare|va detto che|vale la pena (?:notare|sottolineare|ricordare)|non è un caso che|"
+         r"si fa presente che|si precisa che)\b", "empty emphasis (it)", "Write the fact directly."),
+        (r"\bnon si tratta (?:solo |soltanto )?di\b[^.\n]{1,70}\bma di\b", "antithesis \u201cnon si tratta di X, ma di Y\u201d",
+         "Say what it is, with the reason."),
+        (r"\b(?:gioca(?:re|no)? un ruolo (?:chiave|fondamentale|cruciale|centrale)|fa(?:re|nno)? senso|"
+         r"(?:abbiamo|ho|hanno) realizzato che|impatta(?:re|no|to)?\b|sfidant[ei]|focalizzar(?:e|si|ci)|performant[ei]|"
+         r"(?:andiamo|andremo|vado|andrò) a (?:vedere|creare|analizzare|scoprire|definire|capire|implementare)|"
+         r"in termini di|a livello di|nell'ottica di)", "calques from English (it)",
+         "Use the Italian expression: \u00e8 decisivo, ha senso, ci siamo accorti, incide su, difficile, vediamo. "
+         "See writing-it.md, section 3."),
+        (r"\b(?:effettuazione|procedere all[a'e]|al fine di|in data odierna|qualora (?:dovesse|si dovesse)|"
+         r"provvedere a|viene effettuat[oa]|vengono effettuat[ie])\b", "bureaucratic phrasing (it)",
+         "An active verb with a subject: controlliamo, l'automazione invia la bozza, per, oggi, se succede."),
+        (r"\b(?:chiavi in mano|all'avanguardia|rivoluzionari[oa]|esperienza unica|senza precedenti|sbloccare il potenziale|"
+         r"ottimizzare i processi|massimizzare|sinergi[ae]|ecosistema|eccellenza|leader di settore|un vero e proprio|"
+         r"il cuore (?:di|del|della|dello))\b", "brochure words (it, extra)",
+         "Write the specific thing that happens, with the number or the example."),
+        (r"(?<![\w'])E'(?=\s)|\b(?:perch\u00e8|poich\u00e8|affinch\u00e8|bench\u00e8|n\u00e8)\b|\betc\.", "typography (it)",
+         "\u00c8 with the accent, perch\u00e9/poich\u00e9/n\u00e9 with the acute accent, ecc. instead of etc."),
+    ]
+    for rx, name, advice in it_rules:
+        h, n = find(rx)
+        if n:
+            report("REVIEW", f"{name} x{n}", h, advice)
+
 # three-fragment titles: “Fast. Clear. Yours.” or “Read, decide, act”
 titles = [txt for t, _, txt in blocks if t in ("h1", "h2", "h3", "h4")]
+if lang in ("it", "mixed"):
+    small = {"di", "a", "da", "in", "con", "su", "per", "tra", "fra", "e", "o", "il", "lo", "la", "i", "gli", "le", "un",
+             "una", "uno", "del", "della", "dei", "delle", "al", "alla", "nel", "nella", "che"}
+    def _content(words):
+        return [w for w in words if w.lower() not in small]
+    tcase = [t for t in titles if len(_content(t.split())) >= 3 and not t.isupper()
+             and sum(1 for w in _content(t.split()[1:]) if w[:1].isupper()) >= 0.75 * len(_content(t.split()[1:]))]
+    if tcase:
+        report("REVIEW", f"Title Case headings x{len(tcase)} (it)", tcase[:4],
+               "Italian headings capitalize only the first word and proper names: Come funziona il sistema.")
 tric = [t for t in titles if re.fullmatch(r"\W*(?:[^.,;!?]{1,22}[.,;]\s*){2}[^.,;!?]{1,22}[.!]?\W*", t)
         and len(t.split()) <= 9]
 if tric:
@@ -444,7 +500,7 @@ if "viewport-fit-sides" in src and not re.search(r"max\(\s*16px\s*,\s*env\(safe-
 
 # ---------- output ----------
 print(f"check.py  {path}")
-print(f"text ({kind}): {words} words in paragraphs/captions/notes, {len(titles)} titles, {figures} figures, "
+print(f"text ({kind}, language {lang}): {words} words in paragraphs/captions/notes, {len(titles)} titles, {figures} figures, "
       + (f"{interactive} interactive controls, {animated} animation signs, {len(p.links)} links" if kind == "html"
          else f"{len(office_slides)} slides" if kind == "pptx" else f"{len(office_sections)} sections")
       + ("" if kind != "html" else f"; also read {os.path.basename(text_file)}" if text_file
