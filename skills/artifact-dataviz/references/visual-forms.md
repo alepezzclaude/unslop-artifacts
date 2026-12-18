@@ -63,7 +63,7 @@ Responsive linear flowchart (tested at 1280 and 390 px):
   .flow-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.25rem; counter-reset: p; }
   .flow-steps li { position: relative; display: grid; gap: .25rem; align-content: start; padding: 1rem 1.1rem; border-radius: 10px; background: var(--surface); min-width: 0; }
   .flow-steps li strong { font-size: 1.05rem; line-height: 1.25; }
-  .flow-steps li span { color: var(--muted-fg, inherit); font-size: .92rem; }
+  .flow-steps li span { color: var(--muted, inherit); font-size: .92rem; }
   .flow-steps .kind { font-size: .8rem; font-weight: 600; color: var(--accent); }
   .flow-steps li.human { background: var(--accent); color: var(--on-accent); }
   .flow-steps li.human span, .flow-steps li.human .kind { color: inherit; }

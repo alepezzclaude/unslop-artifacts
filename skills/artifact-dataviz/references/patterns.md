@@ -230,6 +230,9 @@ The state has a shape as well as a color; the side bar takes the state color fro
 
 Delegation on `[data-tip]`, positioning that stays inside the viewport, keyboard focus, and lines split on "|". Put a single `<div id="tip" hidden></div>` at the end of the body. The content comes from the page author; if it were free text, use `textContent`.
 
+```html
+<div id="tip" hidden></div>   <!-- once, at the end of the body -->
+```
 ```js
 const tip = document.getElementById('tip');
 function place(x, y) {
@@ -387,11 +390,38 @@ The figure is drawn in its final state, so it reads without the animation. The a
 </figure>
 ```
 ```js
-// `reduce` (prefers-reduced-motion) is declared once, in the skeleton script of 4.13
+// `reduced` (prefers-reduced-motion) comes from the skeleton script of 4.13, or from recipe 5.1 in motion-and-interaction.md: declare it once per page
 const EV = [{ n: 4 }, { n: 9 }, { n: 15 }, { n: 22 }, { n: 28 }, { n: 35 }];   // the six emails that needed Tom
 const sentAt = n => Math.floor(n) - EV.filter(e => n >= e.n).length;         // sentAt(40) === 34
-// drawRun() draws the grid, the stepped line, the circles #ev0.., the cursor line #run-cursor and the reading #run-read;
-// sx(n) maps an email number to an x coordinate
+// scales: email number (1-40) to x, emails sent as is (0-40) to y, inside the 560 x 330 viewBox
+const W = 560, H = 330, L = 44, R = 20, T = 20, B = 44;
+const sx = n => L + (n - 1) / 39 * (W - L - R);
+const sy = v => H - B - v / 40 * (H - T - B);
+const NS = 'http://www.w3.org/2000/svg';
+const add = (parent, tag, attrs, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  parent.append(e); return e;
+};
+// grid, stepped line, numbered circles #ev0.., cursor #run-cursor, reading #run-read
+function drawRun() {
+  const svg = document.getElementById('run-svg');
+  [0, 10, 20, 30, 40].forEach(v => {
+    add(svg, 'line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: 'var(--rule)' });
+    add(svg, 'text', { x: L - 8, y: sy(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--ink-2)' }, v);
+  });
+  let d = `M${sx(1)},${sy(sentAt(1))}`;
+  for (let n = 2; n <= 40; n++) d += ` H${sx(n)} V${sy(sentAt(n))}`;
+  add(svg, 'path', { d, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2 });
+  EV.forEach((e, i) => {
+    const g = add(svg, 'g', { id: 'ev' + i, class: 'run-ev' });
+    add(g, 'circle', { cx: sx(e.n), cy: sy(sentAt(e.n)) - 16, r: 10 });
+    add(g, 'text', { x: sx(e.n), y: sy(sentAt(e.n)) - 12, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, i + 1);
+  });
+  add(svg, 'line', { id: 'run-cursor', y1: T, y2: H - B, stroke: 'var(--ink-2)', 'stroke-dasharray': '3 3' });
+  add(svg, 'text', { id: 'run-read', x: L, y: H - 14, 'font-size': 13, fill: 'var(--ink)' });
+}
 function setStep(n) {
   const x = sx(n), cursor = document.getElementById('run-cursor');
   cursor.setAttribute('x1', x); cursor.setAttribute('x2', x);
@@ -405,7 +435,7 @@ function setStep(n) {
 }
 let raf = 0;
 function play() {
-  if (reduce) return setStep(40);
+  if (reduced) return setStep(40);
   cancelAnimationFrame(raf); let t0 = null;
   const frame = t => { if (t0 === null) t0 = t; const p = Math.min(1, (t - t0) / 6500); setStep(1 + p * 39); if (p < 1) raf = requestAnimationFrame(frame); };
   raf = requestAnimationFrame(frame);
@@ -556,14 +586,14 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body)}
 ```
 ```js
 function safe(name, fn) { try { fn(); } catch (err) { console.warn('render ' + name + ' failed', err); } }
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;   // the same line as recipe 5.1: keep only one of the two
 safe('toc', () => {
   const links = {};
   document.querySelectorAll('.toc a').forEach(a => { links[a.getAttribute('href').slice(1)] = a; });
   const io = new IntersectionObserver(es => es.forEach(e => {
     const a = links[e.target.id]; if (!e.isIntersecting || !a) return;
     Object.values(links).forEach(x => x.classList.remove('on')); a.classList.add('on');
-    a.parentNode.scrollTo({ left: a.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' });
+    a.parentNode.scrollTo({ left: a.offsetLeft - 40, behavior: reduced ? 'auto' : 'smooth' });
   }), { rootMargin: '-45% 0px -50% 0px' });
   Object.keys(links).forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
 });

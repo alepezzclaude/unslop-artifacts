@@ -21,7 +21,7 @@ Agent-made pages fail in two opposite ways. Some are walls of text, others are d
 
 ## Results
 
-Two realistic requests, made by a fresh agent without and with the skill (details and method in [`evals/`](evals/)):
+Two realistic requests, made by a fresh agent without and with the skill (details and method in [`evals/`](evals/)). These first measurements were taken with the original Italian-language version of the skill, on the same scenarios in Italian; this English version has the same rules.
 
 | | Without the skill | With the skill |
 |---|---|---|
