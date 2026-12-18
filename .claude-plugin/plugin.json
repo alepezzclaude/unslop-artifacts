@@ -1,0 +1,30 @@
+{
+  "name": "unslop-artifacts",
+  "description": "Show-and-tell for any presentable output (HTML pages and artifacts, documents, slide decks, infographics, canvas): a visual form and a complete written explanation for every concept, without AI tells in English or Italian, with tested recipes and checks",
+  "version": "1.1.0",
+  "author": {
+    "name": "Alessandro Pezzano",
+    "url": "https://github.com/alepezzclaude"
+  },
+  "homepage": "https://github.com/alepezzclaude/unslop-artifacts",
+  "repository": "https://github.com/alepezzclaude/unslop-artifacts",
+  "license": "MIT",
+  "keywords": [
+    "presentation",
+    "slides",
+    "pptx",
+    "docx",
+    "report",
+    "infographic",
+    "artifacts",
+    "dataviz",
+    "explainer",
+    "html",
+    "ai-slop",
+    "agent-skills",
+    "italian"
+  ],
+  "documentationUrl": "https://github.com/alepezzclaude/unslop-artifacts#readme",
+  "supportUrl": "https://github.com/alepezzclaude/unslop-artifacts/issues",
+  "privacyPolicyUrl": "https://github.com/alepezzclaude/unslop-artifacts/blob/main/PRIVACY.md"
+}
